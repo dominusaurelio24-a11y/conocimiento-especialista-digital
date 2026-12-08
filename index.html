@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Especialista de Conocimiento — Preguntas y respuestas con fuentes (demo)</title>
+  <meta name="description" content="Demo: el Especialista de Conocimiento responde las preguntas repetidas de los clientes usando solo la base de conocimiento del negocio, siempre con cita de fuente. Clínica Dental Sonrisa Miami (negocio ficticio)." />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="site-header__name">Especialista de Conocimiento</h1>
+    <span class="site-header__tag"><span id="business-name">Clínica Dental Sonrisa Miami</span> — demo</span>
+    <nav class="site-header__nav" aria-label="Navegación principal">
+      <a href="#preguntar" data-i18n="nav.qa">Preguntar</a>
+      <a href="#base" data-i18n="nav.base">Base de conocimiento</a>
+      <a href="#metricas" data-i18n="nav.metrics">Métricas</a>
+      <a href="dashboard.html" data-i18n="nav.dashboard">Panel del operador</a>
+      <button type="button" class="site-header__lang" id="lang-toggle" aria-label="Change language">English</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h2 data-i18n="hero.title">Respuestas desde tu propia base de conocimiento, siempre con la fuente</h2>
+      <p data-i18n="hero.subtitle">El Especialista de Conocimiento responde las preguntas que tus clientes repiten, usando solo tus documentos — y muestra la fuente exacta de cada respuesta. Si una pregunta no está en la base, lo dice con honestidad.</p>
+      <p><span class="demo-note" data-i18n="hero.demoNote">Demo — negocios ficticios, precios de demo, sin pagos reales, sin WhatsApp real.</span></p>
+    </section>
+
+    <section class="section" id="preguntar" aria-labelledby="preguntar-title">
+      <h3 id="preguntar-title" data-i18n="sections.qa">Haz una pregunta</h3>
+      <p>
+        <label for="qa-input">Pregunta</label>
+        <input type="text" id="qa-input" data-i18n-placeholder="qa.placeholder" placeholder="Pregunta por horarios, precios, seguros, citas…" />
+        <button type="button" class="button" id="qa-ask" data-i18n="qa.askBtn">Preguntar</button>
+        <button type="button" class="button button--secondary" id="business-switch">Academia Lingua Miami</button>
+      </p>
+      <p class="hint">El botón cambia al segundo negocio (Academia Lingua Miami): el mismo motor, solo cambian los datos del catálogo.</p>
+      <div id="qa-answers" aria-live="polite"><!-- filled by chat.js --></div>
+    </section>
+
+    <section class="section" aria-labelledby="ejemplos-title">
+      <h3 id="ejemplos-title" data-i18n="sections.examples">Preguntas de ejemplo</h3>
+      <div id="qa-examples"><!-- filled by chat.js --></div>
+      <p class="hint">Prueba también una pregunta que NO está en la base, por ejemplo: «¿Cuánto cuesta un implante dental?» — la respuesta honesta es que no está en la base.</p>
+    </section>
+
+    <section class="section" id="base" aria-labelledby="base-title">
+      <h3 id="base-title" data-i18n="sections.base">Base de conocimiento — documentos</h3>
+      <div id="kb-docs"><!-- filled by chat.js --></div>
+    </section>
+
+    <section class="section" id="metricas" aria-labelledby="metricas-title">
+      <h3 id="metricas-title" data-i18n="sections.metrics">Métricas</h3>
+      <div id="metrics"><!-- filled by chat.js --></div>
+    </section>
+
+    <section class="section" aria-labelledby="segundo-title">
+      <h3 id="segundo-title" data-i18n="sections.business2">Segundo negocio (mismo motor, otros datos)</h3>
+      <p>La Academia Lingua Miami (academia de idiomas ficticia) usa el mismo Especialista cambiando solo el archivo del catálogo (<code>public/js/catalog-academia.js</code>). Pulsa el botón junto a la pregunta para cambiar de negocio en la demo.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p data-i18n="footer.text">Clínica Dental Sonrisa Miami es un negocio ficticio creado para esta demo. Dirección y teléfono ficticios. El Especialista responde solo desde los documentos de la base, con citas.</p>
+  </footer>
+
+  <script src="js/catalog.js"></script>
+  <script src="js/catalog-academia.js"></script>
+  <script src="js/conocimiento.js"></script>
+  <script src="js/demo-data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script>
+    // Live-AI backend URL: set window.CONOCIMIENTO_BACKEND_URL to
+    // the Render URL at deploy time. Empty by default — the widget
+    // then uses the rule/retrieval engine, so the demo never breaks
+    // when the backend is not deployed yet.
+    (function () {
+      window.CONOCIMIENTO_BACKEND_URL = 'https://conocimiento-backend.onrender.com';
+      var chat = window.ConocimientoChat.initChat(document);
+      // Knowledge base + metrics on this page (read-only view).
+      var data = window.ConocimientoDemoData.seedDemoData(new Date());
+      var docsRoot = document.getElementById('kb-docs');
+      if (docsRoot) {
+        docsRoot.innerHTML = data.documents.map(function (d) {
+          var title = (d.title && d.title.es) || d.title.en;
+          return '<article class="card"><h4>' + window.ConocimientoDashboard.escapeHtml(title) + '</h4><p>' +
+            d.sections.length + ' secciones · ' + window.ConocimientoDashboard.escapeHtml(d.source || '') +
+            ' · actualizado ' + window.ConocimientoDashboard.escapeHtml(d.updated || '') + '</p></article>';
+        }).join('');
+      }
+      var metricsRoot = document.getElementById('metrics');
+      if (metricsRoot) {
+        metricsRoot.innerHTML = window.ConocimientoDashboard.renderMetrics(data.metrics, chat ? chat.lang : 'es');
+      }
+    }());
+  </script>
+</body>
+</html>
