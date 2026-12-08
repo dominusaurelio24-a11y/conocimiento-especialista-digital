@@ -1,0 +1,1 @@
+{"mcpServers": {"conocimiento-catalogue": {"args": ["server/mcp-conocimiento.js"], "command": "node", "cwd": "${workspaceFolder}", "description": "Knowledge Specialist \u2014 read-only tools: list_documents, list_metrics and answer_question", "disabled": false, "env": {}}}}
